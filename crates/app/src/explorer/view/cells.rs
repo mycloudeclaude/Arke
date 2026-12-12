@@ -481,7 +481,11 @@ fn plain_visual(
         // File Explorer's folder holds a sheet of paper when it has something in it.
         return win11_folder(icon_size, !known_empty(&entry.name));
     }
-    kind_icon(file_kind(entry), icon_size)
+    let kind = file_kind(entry);
+    if let Some(win11) = crate::win11_icons::Win11::for_file(&entry.name, kind) {
+        return win11.element(icon_size);
+    }
+    kind_icon(kind, icon_size)
 }
 
 /// A folder holding pictures in the icons view (#324): the large folder icon with its pictures,

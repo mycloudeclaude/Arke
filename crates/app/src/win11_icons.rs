@@ -26,6 +26,14 @@ pub(crate) enum Win11 {
     Drive,
     Phone,
     OneDrive,
+    /// A library (`.dll`): the page with gears.
+    Dll,
+    /// `.ini`: Notepad's settings page.
+    Ini,
+    /// `.txt`: Notepad's text page.
+    Txt,
+    /// A picture file (no thumbnail yet): the page with a picture.
+    ImageFile,
 }
 
 type Sizes = [Arc<Image>; 4];
@@ -60,6 +68,10 @@ static VIDEOS: LazyLock<Sizes> = sizes!("videos");
 static DRIVE: LazyLock<Sizes> = sizes!("drive");
 static PHONE: LazyLock<Sizes> = sizes!("phone");
 static ONEDRIVE: LazyLock<Sizes> = sizes!("onedrive");
+static DLL: LazyLock<Sizes> = sizes!("dll");
+static INI: LazyLock<Sizes> = sizes!("ini");
+static TXT: LazyLock<Sizes> = sizes!("txt");
+static IMAGE_FILE: LazyLock<Sizes> = sizes!("image");
 
 impl Win11 {
     fn sizes(self) -> &'static Sizes {
@@ -77,6 +89,10 @@ impl Win11 {
             Self::Drive => &DRIVE,
             Self::Phone => &PHONE,
             Self::OneDrive => &ONEDRIVE,
+            Self::Dll => &DLL,
+            Self::Ini => &INI,
+            Self::Txt => &TXT,
+            Self::ImageFile => &IMAGE_FILE,
         }
     }
 
@@ -95,6 +111,22 @@ impl Win11 {
             Icon::Cloud => Self::OneDrive,
             _ => return None,
         })
+    }
+
+    /// The icon of a file named `name` when Windows 11's own is known for it, by its extension
+    /// (only the ones checked against File Explorer; the rest keep Arke's).
+    pub(crate) fn for_file(name: &str, kind: arke_core::filetype::FileKind) -> Option<Self> {
+        let ext = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase());
+        match ext.as_deref() {
+            Some("dll") => return Some(Self::Dll),
+            Some("ini") => return Some(Self::Ini),
+            Some("txt") => return Some(Self::Txt),
+            _ => {}
+        }
+        match kind {
+            arke_core::filetype::FileKind::Image => Some(Self::ImageFile),
+            _ => None,
+        }
     }
 
     /// The icon drawn `size` square.
