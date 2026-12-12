@@ -224,6 +224,17 @@ tint.paper:
   ru: "Боковая панель как область файлов"
   fr: "Barre latérale comme les fichiers"
   ko: "사이드바를 파일 영역과 같은 색으로"
+tint.win11:
+  en: Windows 11 blue
+  zh-TW: Win11 藍
+  zh-CN: WIN11 蓝
+  de: Windows-11-Blau
+  es: Azul de Windows 11
+  pt-BR: Azul do Windows 11
+  ja: Windows 11 の青
+  ru: "Синий Windows 11"
+  fr: "Bleu Windows 11"
+  ko: "Windows 11 파란색"
 settings.theme_gray:
   en: Dark gray
   zh-TW: 深灰

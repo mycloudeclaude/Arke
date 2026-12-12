@@ -208,7 +208,10 @@ impl Sidebar {
         let close_shown = floating_close && strip_close;
         // Sidebar tabs follow the density like the other sidebar rows (#438); the top strip's
         // tabs fill its bar and keep their height.
-        let row_h = if horizontal {
+        let row_h = if horizontal && crate::explorer::tabs_in_title_bar(cx) {
+            // In the title row, reaching its bottom edge to join the row under it.
+            theme::h_bar() - theme::s_8()
+        } else if horizontal {
             theme::h_row()
         } else {
             theme::h_row_side()

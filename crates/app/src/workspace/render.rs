@@ -474,7 +474,7 @@ impl Workspace {
                 div()
                     .flex_none()
                     .w_full()
-                    .bg(theme::paper())
+                    .bg(theme::chrome_row())
                     .border_b_1()
                     .border_color(theme::line())
                     .child(row)
@@ -638,8 +638,13 @@ impl Workspace {
         let strip = if in_title {
             // Its tabs' own widths, or what the title row leaves them when that is less, giving
             // way down to nothing; the row's empty drag area is what is left over. The width is
-            // the basis, so a row that turns out narrower than counted still shrinks it.
-            strip.h_full().min_w_0().when_some(strip_w, gpui::Styled::w)
+            // the basis, so a row that turns out narrower than counted still shrinks it. The
+            // tabs stand on the row's bottom edge, joined to the row under it.
+            strip
+                .h_full()
+                .items_end()
+                .min_w_0()
+                .when_some(strip_w, gpui::Styled::w)
         } else {
             strip
                 .h(theme::h_bar())
@@ -666,7 +671,8 @@ impl Workspace {
                     .id("tab-strip-tabs")
                     .debug_selector(|| "tab-strip-tabs".to_owned())
                     .flex()
-                    .items_center()
+                    .when(in_title, |d| d.h_full().items_end())
+                    .when(!in_title, gpui::Styled::items_center)
                     .gap(theme::s_4())
                     .min_w_0()
                     // In the title bar, with the strip's width set: what the strip has left.

@@ -475,41 +475,42 @@ pub struct Tile {
 }
 
 // Height is the image area plus two lines of 12 px file name plus padding (52); both lines must
-// fit. Width leaves the name 28 px more than the image, with a floor so short names still fit.
+// fit. Windows 11's spacing (this fork): the icon fills the image area and the cell is only 24 px
+// wider than it, as File Explorer packs its icons.
 /// Small icons.
 pub const TILE_SMALL: Tile = Tile {
-    w: px(84.),
+    w: px(76.),
     h: px(100.),
     image: px(48.),
-    icon: px(40.),
+    icon: px(48.),
 };
 /// Medium icons.
 pub const TILE_MEDIUM: Tile = Tile {
-    w: px(96.),
+    w: px(88.),
     h: px(116.),
     image: px(64.),
-    icon: px(48.),
+    icon: px(64.),
 };
 /// Large icons (the default).
 pub const TILE_LARGE: Tile = Tile {
-    w: px(116.),
+    w: px(112.),
     h: px(140.),
     image: px(88.),
-    icon: px(64.),
+    icon: px(88.),
 };
 /// Extra large icons.
 pub const TILE_XL: Tile = Tile {
-    w: px(220.),
+    w: px(216.),
     h: px(244.),
     image: px(192.),
-    icon: px(128.),
+    icon: px(192.),
 };
 /// The largest icons, past extra large (slider or Ctrl+wheel only).
 pub const TILE_LARGEST: Tile = Tile {
-    w: px(284.),
+    w: px(280.),
     h: px(308.),
     image: px(256.),
-    icon: px(160.),
+    icon: px(256.),
 };
 // Details view tree: indent per nesting level and the expand chevron's box.
 scaled!(tree_indent, 18.);
@@ -1243,6 +1244,9 @@ pub fn frame_is_paper() -> bool {
 
 /// Window ground, tinted when a background tint is set.
 fn ground() -> Rgba {
+    if win11_blue() {
+        return hex(if is_dark() { 0x001c_222b } else { 0x00cf_dcec });
+    }
     let value = TINT[usize::from(is_dark())].load(Ordering::Relaxed);
     if value == NO_ACCENT {
         p().ground
@@ -1251,8 +1255,36 @@ fn ground() -> Rgba {
     }
 }
 
+/// Windows 11's blue title area (Settings › Tint › Windows 11 blue): the tab strip in
+/// File Explorer's light blue, the address row in its paler blue.
+static WIN11_BLUE: AtomicBool = AtomicBool::new(false);
+
+/// Turns Windows 11's blue title area on or off. Returns whether it changed.
+pub fn set_win11_blue(on: bool) -> bool {
+    let changed = WIN11_BLUE.swap(on, Ordering::Relaxed) != on;
+    if changed {
+        LOOK.fetch_add(1, Ordering::Relaxed);
+    }
+    changed
+}
+
+/// Whether Windows 11's blue title area is on.
+pub fn win11_blue() -> bool {
+    WIN11_BLUE.load(Ordering::Relaxed)
+}
+
+/// The row under the tabs (the address row) and the active tab joined to it, as File
+/// Explorer draws them: the paper, or its paler blue with Windows 11's blue title area.
+pub fn chrome_row() -> Rgba {
+    if win11_blue() {
+        hex(if is_dark() { 0x0027_2d36 } else { 0x00f0_f5f9 })
+    } else {
+        paper()
+    }
+}
+
 fn tinted() -> bool {
-    TINT[usize::from(is_dark())].load(Ordering::Relaxed) != NO_ACCENT
+    win11_blue() || TINT[usize::from(is_dark())].load(Ordering::Relaxed) != NO_ACCENT
 }
 
 /// Switches theme to follow the system light/dark mode. Windows must repaint afterwards.

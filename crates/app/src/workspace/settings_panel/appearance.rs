@@ -148,6 +148,7 @@ pub(super) fn tint_options(current: Tint) -> Vec<(Tint, Cow<'static, str>)> {
         (Tint::Accent, t!("tint.accent")),
         // The sidebar and top bar as the file list, for whoever reads best on it (#576).
         (Tint::Paper, t!("tint.paper")),
+        (Tint::Win11, t!("tint.win11")),
     ];
     options.extend(
         theme::ACCENT_PRESETS
@@ -290,6 +291,7 @@ pub(super) fn tint_label(tint: Tint) -> String {
         Tint::None => t!("tint.none").into_owned(),
         Tint::Accent => t!("tint.accent").into_owned(),
         Tint::Paper => t!("tint.paper").into_owned(),
+        Tint::Win11 => t!("tint.win11").into_owned(),
         Tint::Color(color) => color_label(color),
     }
 }

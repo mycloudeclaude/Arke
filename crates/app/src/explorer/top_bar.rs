@@ -745,6 +745,7 @@ impl Explorer {
         }
         let this = cx.entity().downgrade();
         let address = div()
+            .bg(theme::chrome_row())
             .flex()
             .flex_none()
             .items_center()

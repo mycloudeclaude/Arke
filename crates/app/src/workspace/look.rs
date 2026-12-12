@@ -35,12 +35,15 @@ pub(crate) fn apply_theme(window: &mut Window, cx: &mut App) {
     theme::set_sidebar_collapsed(look.sidebar_collapsed);
     theme::set_accent(accent);
     theme::set_tint(match look.tint {
-        crate::settings::Tint::None | crate::settings::Tint::Paper => None,
+        crate::settings::Tint::None
+        | crate::settings::Tint::Paper
+        | crate::settings::Tint::Win11 => None,
         crate::settings::Tint::Accent => Some(accent.unwrap_or(theme::ARKE_ACCENT)),
         crate::settings::Tint::Color(color) => Some(color),
     });
     // The sidebar and top bar in the file list's color (#576).
     theme::set_frame_paper(look.tint == crate::settings::Tint::Paper);
+    theme::set_win11_blue(look.tint == crate::settings::Tint::Win11);
     crate::prefs::apply(&look, cx);
     theme::set_font(&look.font);
     theme::set_scale(look.ui_scale);

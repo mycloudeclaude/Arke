@@ -1061,6 +1061,22 @@ impl Workspace {
 /// `on_frame`: on the window's title row (a tab on top), where the paper's white marks it, as
 /// File Explorer's active tab; in the white navigation pane the gray selection does.
 fn here_layer(on_frame: bool) -> AnyElement {
+    if on_frame {
+        // File Explorer's active tab: the row under it in one piece with it, open at the
+        // bottom, rounded at the top.
+        return div()
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full()
+            .rounded_t(theme::r_8())
+            .bg(here_color(true))
+            .border_t_1()
+            .border_l_1()
+            .border_r_1()
+            .border_color(theme::line())
+            .into_any_element();
+    }
     div()
         .absolute()
         .top_0()
@@ -1078,7 +1094,7 @@ fn here_layer(on_frame: bool) -> AnyElement {
 /// The fill of [`here_layer`].
 fn here_color(on_frame: bool) -> gpui::Rgba {
     if on_frame {
-        theme::paper()
+        theme::chrome_row()
     } else {
         theme::here_fill()
     }

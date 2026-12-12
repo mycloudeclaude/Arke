@@ -305,6 +305,8 @@ pub(crate) enum Tint {
     /// The paper's color, as the file list: its white in the light theme, its dark in the dark
     /// one (#576).
     Paper,
+    /// Windows 11's own blue title area, as File Explorer has it on the default wallpaper.
+    Win11,
     Color(u32),
 }
 
@@ -313,6 +315,7 @@ impl From<String> for Tint {
         match text.trim().to_ascii_lowercase().as_str() {
             "accent" => Self::Accent,
             "paper" => Self::Paper,
+            "win11" => Self::Win11,
             other => Accent::parse_hex(other).map_or(Self::None, Self::Color),
         }
     }
@@ -324,6 +327,7 @@ impl From<Tint> for String {
             Tint::None => "none".into(),
             Tint::Accent => "accent".into(),
             Tint::Paper => "paper".into(),
+            Tint::Win11 => "win11".into(),
             Tint::Color(color) => Accent::hex(color).to_ascii_lowercase(),
         }
     }
