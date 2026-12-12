@@ -375,6 +375,10 @@ pub(crate) fn known_folder_icon(kind: KnownFolder, size: Pixels) -> Option<gpui:
             .path(icon.path())
             .text_color(color)
     };
+    // Windows 11 has its own icon for each known folder (this fork).
+    if let Some(win11) = crate::win11_icons::Win11::for_place(place) {
+        return Some(div().size(size).flex_none().child(win11.element(size)));
+    }
     let folder = div()
         .relative()
         .size(size)
@@ -536,41 +540,8 @@ fn known_empty(name: &str) -> bool {
 /// with a sheet of paper in it (a folder with something in it), else empty. The size nearest
 /// above `size` (at 2x for small icons), so the picture is never scaled up much.
 pub(crate) fn win11_folder(size: Pixels, full: bool) -> AnyElement {
-    use std::sync::{Arc, LazyLock};
-    fn png(bytes: &'static [u8]) -> Arc<gpui::Image> {
-        Arc::new(gpui::Image::from_bytes(gpui::ImageFormat::Png, bytes.to_vec()))
-    }
-    static FULL: LazyLock<[Arc<gpui::Image>; 4]> = LazyLock::new(|| {
-        [
-            png(include_bytes!("../../../assets/folders/folder-full-32.png")),
-            png(include_bytes!("../../../assets/folders/folder-full-64.png")),
-            png(include_bytes!("../../../assets/folders/folder-full-128.png")),
-            png(include_bytes!("../../../assets/folders/folder-full-182.png")),
-        ]
-    });
-    static EMPTY: LazyLock<[Arc<gpui::Image>; 4]> = LazyLock::new(|| {
-        [
-            png(include_bytes!("../../../assets/folders/folder-empty-32.png")),
-            png(include_bytes!("../../../assets/folders/folder-empty-64.png")),
-            png(include_bytes!("../../../assets/folders/folder-empty-128.png")),
-            png(include_bytes!("../../../assets/folders/folder-empty-182.png")),
-        ]
-    });
-    let px_wanted = f32::from(size) * 2.;
-    let at = if px_wanted <= 40. {
-        0
-    } else if px_wanted <= 80. {
-        1
-    } else if px_wanted <= 150. {
-        2
-    } else {
-        3
-    };
-    let image = if full { &FULL[at] } else { &EMPTY[at] };
-    img(image.clone())
-        .size(size)
-        .flex_none()
-        .into_any_element()
+    use crate::win11_icons::Win11;
+    if full { Win11::FolderFull } else { Win11::FolderEmpty }.element(size)
 }
 
 /// Layered kind icon: folders are two amber layers, files are white paper, outline and a colored
@@ -608,6 +579,12 @@ pub(crate) fn kind_icon(kind: FileKind, size: Pixels) -> AnyElement {
             .child(layer(Icon::FolderLgFront, front))
             .child(layer(Icon::FolderLgLip, lip))
             .into_any_element();
+    }
+    // Windows 11's own (this fork): a plain file, and the zipped folder for archives.
+    match kind {
+        FileKind::Archive => return crate::win11_icons::Win11::Zip.element(size),
+        FileKind::Other => return crate::win11_icons::Win11::File.element(size),
+        _ => {}
     }
     let glyph = theme::file_glyph(kind);
     // Small icons: tint the paper with the kind color and enlarge the glyph around its center,

@@ -903,9 +903,13 @@ impl Explorer {
         };
         let tile = self.tile();
         let side = scrollbar_gutter();
-        let cols = (((width - side * 2.) / tile.w).floor() as usize).max(1);
+        // File Explorer's packing (this fork): the tiles start a small margin from the left
+        // edge and what the columns leave over stays at the right, rather than being shared by
+        // both sides.
+        let lead = theme::s_8();
+        let cols = (((width - lead - side) / tile.w).floor() as usize).max(1);
         self.measured.grid_cols = cols;
-        self.measured.grid_left = ((width - tile.w * cols as f32) / 2.).max(px(0.));
+        self.measured.grid_left = lead;
         if std::mem::take(&mut self.icons.recenter)
             && let Some(ix) = self.cursor
         {

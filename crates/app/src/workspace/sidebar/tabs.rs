@@ -210,7 +210,7 @@ impl Sidebar {
         // tabs fill its bar and keep their height.
         let row_h = if horizontal && crate::explorer::tabs_in_title_bar(cx) {
             // In the title row, reaching its bottom edge to join the row under it.
-            theme::h_bar() - theme::s_8()
+            theme::h_title() - theme::s_8()
         } else if horizontal {
             theme::h_row()
         } else {

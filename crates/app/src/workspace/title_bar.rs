@@ -43,6 +43,8 @@ impl Workspace {
     pub(super) fn top_rows_height(cx: &App) -> gpui::Pixels {
         if Self::strip_own_row(cx) {
             theme::h_bar() * 2.
+        } else if Self::tabs_in_title(cx) {
+            theme::h_title()
         } else {
             theme::h_bar()
         }
@@ -198,7 +200,7 @@ impl Workspace {
             .flex()
             .flex_none()
             .items_center()
-            .h(theme::h_bar())
+            .h(theme::h_title())
             .child(tabstrip::measure_width(&cells.row))
             .children(Self::title_bands(caption_w, cx))
             // Dropping a tab on the row past the tabs moves it to the end, as on the strip.
@@ -252,7 +254,7 @@ impl Workspace {
     /// areas, stopping `right` short of the row's end where the window buttons sit. First in the
     /// row, so the controls are on top of them.
     fn title_bands(right: gpui::Pixels, cx: &mut Context<Self>) -> [AnyElement; 2] {
-        let band = (theme::h_bar() - theme::h_ctl()) / 2.;
+        let band = (theme::h_title() - theme::h_ctl()) / 2.;
         [
             drag_area("title-band-top", cx)
                 .absolute()

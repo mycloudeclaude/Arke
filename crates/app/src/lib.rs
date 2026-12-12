@@ -50,6 +50,7 @@
 // First, so the `tn!` macro is visible in every module below.
 #[macro_use]
 mod plural;
+mod win11_icons;
 
 // The design system and widgets live in arke-ui; they keep their paths here (`crate::theme`).
 use arke_ui::{

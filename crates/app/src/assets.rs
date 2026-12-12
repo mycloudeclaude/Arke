@@ -15,6 +15,12 @@ pub(crate) fn tinted(icon: Icon, size: Pixels, color: impl Into<Hsla>) -> AnyEle
     if icon == Icon::Folder {
         return crate::explorer::kind_icon(FileKind::Folder, size);
     }
+    // A place Windows 11 has its own colored icon for (this fork).
+    if theme::place_tint(icon).is_some()
+        && let Some(win11) = crate::win11_icons::Win11::for_place(icon)
+    {
+        return win11.element(size);
+    }
     let layer = |icon: Icon, color: Hsla| {
         svg()
             .absolute()

@@ -251,6 +251,8 @@ scaled!(h_ctl_xs, 24.);
 scaled!(h_ctl_md, 30.);
 // Frame top bar.
 scaled!(h_bar, 48.);
+// The title row with the tabs in it (Windows 11's layout): File Explorer's title bar height.
+scaled!(h_title, 40.);
 // Context bar.
 scaled!(h_ctx, 44.);
 // Column header row.
