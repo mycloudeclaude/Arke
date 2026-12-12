@@ -340,6 +340,11 @@ impl Drop for SizeWorker {
 }
 
 impl FolderSizes {
+    /// The sizes computed for the folder shown, by name (shared, not copied).
+    pub(crate) fn by_name(&self) -> Arc<HashMap<Arc<str>, u64>> {
+        Arc::clone(&self.sizes)
+    }
+
     fn stop(&mut self) {
         if let Some(queue) = self.queue.take() {
             queue.cancel.store(true, Ordering::Relaxed);

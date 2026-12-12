@@ -375,18 +375,11 @@ pub(crate) fn known_folder_icon(kind: KnownFolder, size: Pixels) -> Option<gpui:
             .path(icon.path())
             .text_color(color)
     };
-    let base = div().relative().size(size).flex_none();
-    let (back, front) = theme::folder_colors();
-    let folder = if size <= small_icon() {
-        base.child(layer(Icon::FolderBack, back))
-            .child(layer(Icon::FolderFront, front))
-    } else {
-        let (deep, paper, lip) = theme::folder_depth_colors();
-        base.child(layer(Icon::FolderLgBack, deep))
-            .child(layer(Icon::FolderLgPaper, paper))
-            .child(layer(Icon::FolderLgFront, front))
-            .child(layer(Icon::FolderLgLip, lip))
-    };
+    let folder = div()
+        .relative()
+        .size(size)
+        .flex_none()
+        .child(div().absolute().top_0().left_0().child(win11_folder(size, true)));
     Some(folder.child(layer(glyph, color)))
 }
 
@@ -480,6 +473,10 @@ fn plain_visual(
             .object_fit(ObjectFit::Contain)
             .into_any_element();
     }
+    if entry.is_dir_like() {
+        // File Explorer's folder holds a sheet of paper when it has something in it.
+        return win11_folder(icon_size, !known_empty(&entry.name));
+    }
     kind_icon(file_kind(entry), icon_size)
 }
 
@@ -518,6 +515,64 @@ pub(crate) fn folder_with_pictures(pictures: Arc<RenderImage>, size: Pixels) -> 
         .into_any_element()
 }
 
+thread_local! {
+    /// The folder sizes of the list being drawn ([`note_folder_sizes`]).
+    static FOLDER_SIZES: std::cell::RefCell<Arc<std::collections::HashMap<Arc<str>, u64>>> =
+        std::cell::RefCell::default();
+}
+
+/// Notes the sizes computed for the folders of the list about to be drawn: a folder known to
+/// hold nothing (0 bytes) gets File Explorer's empty folder, every other one the folder with a
+/// sheet of paper in it.
+pub(crate) fn note_folder_sizes(sizes: Arc<std::collections::HashMap<Arc<str>, u64>>) {
+    FOLDER_SIZES.with(|s| *s.borrow_mut() = sizes);
+}
+
+fn known_empty(name: &str) -> bool {
+    FOLDER_SIZES.with(|s| s.borrow().get(name) == Some(&0))
+}
+
+/// Windows 11's folder icon (this fork), cut out of File Explorer's at several sizes: `full`
+/// with a sheet of paper in it (a folder with something in it), else empty. The size nearest
+/// above `size` (at 2x for small icons), so the picture is never scaled up much.
+pub(crate) fn win11_folder(size: Pixels, full: bool) -> AnyElement {
+    use std::sync::{Arc, LazyLock};
+    fn png(bytes: &'static [u8]) -> Arc<gpui::Image> {
+        Arc::new(gpui::Image::from_bytes(gpui::ImageFormat::Png, bytes.to_vec()))
+    }
+    static FULL: LazyLock<[Arc<gpui::Image>; 4]> = LazyLock::new(|| {
+        [
+            png(include_bytes!("../../../assets/folders/folder-full-32.png")),
+            png(include_bytes!("../../../assets/folders/folder-full-64.png")),
+            png(include_bytes!("../../../assets/folders/folder-full-128.png")),
+            png(include_bytes!("../../../assets/folders/folder-full-182.png")),
+        ]
+    });
+    static EMPTY: LazyLock<[Arc<gpui::Image>; 4]> = LazyLock::new(|| {
+        [
+            png(include_bytes!("../../../assets/folders/folder-empty-32.png")),
+            png(include_bytes!("../../../assets/folders/folder-empty-64.png")),
+            png(include_bytes!("../../../assets/folders/folder-empty-128.png")),
+            png(include_bytes!("../../../assets/folders/folder-empty-182.png")),
+        ]
+    });
+    let px_wanted = f32::from(size) * 2.;
+    let at = if px_wanted <= 40. {
+        0
+    } else if px_wanted <= 80. {
+        1
+    } else if px_wanted <= 150. {
+        2
+    } else {
+        3
+    };
+    let image = if full { &FULL[at] } else { &EMPTY[at] };
+    img(image.clone())
+        .size(size)
+        .flex_none()
+        .into_any_element()
+}
+
 /// Layered kind icon: folders are two amber layers, files are white paper, outline and a colored
 /// glyph.
 pub(crate) fn kind_icon(kind: FileKind, size: Pixels) -> AnyElement {
@@ -532,6 +587,10 @@ pub(crate) fn kind_icon(kind: FileKind, size: Pixels) -> AnyElement {
     };
     let base = div().relative().size(size).flex_none();
     let small = size <= small_icon();
+    if kind == FileKind::Folder {
+        return win11_folder(size, true);
+    }
+    #[allow(unreachable_code, reason = "Arke's own folder art, kept for the upstream look")]
     if kind == FileKind::Folder {
         let (back, front) = theme::folder_colors();
         if small {

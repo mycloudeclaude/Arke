@@ -268,6 +268,8 @@ impl Explorer {
 
 impl Render for Explorer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Which folders are known to be empty, for File Explorer's empty folder icon.
+        super::view::cells::note_folder_sizes(self.folder_sizes.by_name());
         crate::redraw::drawing(cx.entity_id());
         crate::a11y::sync(window);
         #[cfg(test)]
