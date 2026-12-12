@@ -373,6 +373,17 @@ impl Workspace {
             .relative()
             .flex()
             .flex_col()
+            // File Explorer's navigation pane is white like the list, under the window's
+            // title row, which keeps the frame's color across the whole window.
+            .child(
+                div()
+                    .absolute()
+                    .left_0()
+                    .right_0()
+                    .bottom_0()
+                    .top(theme::h_bar())
+                    .bg(theme::paper()),
+            )
             .child(self.sidebar.clone());
         // Settings and Recycle Bin pages replace the panes; the sidebar stays.
         let content = match self.render_settings_page(window, cx) {

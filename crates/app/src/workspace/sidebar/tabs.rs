@@ -247,8 +247,8 @@ impl Sidebar {
             .when(active, |d| {
                 // Drawn by the tab once its highlight has travelled here (#605).
                 let glide = &self.tabs_glide;
-                d.when(!glide.moving(), |d| d.child(here_layer()))
-                    .child(glide.mark(here_look()))
+                d.when(!glide.moving(), |d| d.child(here_layer(horizontal)))
+                    .child(glide.mark(here_look(horizontal)))
                     .text_color(theme::text())
             })
             // Asked for again in the background (middle click): fades out from the accent color.

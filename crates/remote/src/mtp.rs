@@ -6,9 +6,11 @@
 //! keeps the ids it has seen by path, so a path resolves without listing every folder above it
 //! each time.
 //!
-//! This first version only reads: browsing, copying to the PC, opening a file (downloaded to the
-//! cache first, like any remote file). Nothing on the phone is changed ([`RemoteError::ReadOnly`]),
-//! so a mistake here can't cost anyone their photos.
+//! Browsing, copying to the PC and opening a file (downloaded to the cache first, like any remote
+//! file) work on every device. A backend that can also change the device (the WPD one) creates
+//! folders, copies files onto it, renames, moves and deletes, as File Explorer does; one that
+//! can't answers [`RemoteError::ReadOnly`]. Deleting on a phone is permanent: it has no recycle
+//! bin, and the caller confirms first, as for a server.
 //!
 //! MTP does one thing at a time and is slow; a phone with its screen locked refuses access
 //! ([`RemoteError::Locked`]), and an Android phone shares its files only in "File transfer" mode.
@@ -85,6 +87,34 @@ pub trait Portable: Send + Sync {
         max: u64,
         sink: &dyn TransferSink,
     ) -> RemoteResult<u64>;
+    /// Creates the folder `path`; its parent must exist.
+    fn mkdir(&self, device: &str, path: &str) -> RemoteResult<()> {
+        let _ = (device, path);
+        Err(RemoteError::ReadOnly)
+    }
+    /// Deletes `path`, a folder with everything in it.
+    fn delete(&self, device: &str, path: &str) -> RemoteResult<()> {
+        let _ = (device, path);
+        Err(RemoteError::ReadOnly)
+    }
+    /// Renames or moves `from` to `to` on the same device; never replaces an item.
+    fn rename(&self, device: &str, from: &str, to: &str) -> RemoteResult<()> {
+        let _ = (device, from, to);
+        Err(RemoteError::ReadOnly)
+    }
+    /// Writes `len` bytes from `reader` as the file `path`, replacing a file of that name,
+    /// reporting to `sink`.
+    fn write(
+        &self,
+        device: &str,
+        path: &str,
+        reader: &mut dyn std::io::Read,
+        len: u64,
+        sink: &dyn TransferSink,
+    ) -> RemoteResult<()> {
+        let _ = (device, path, reader, len, sink);
+        Err(RemoteError::ReadOnly)
+    }
 }
 
 /// No devices (other platforms; tests that don't need any).

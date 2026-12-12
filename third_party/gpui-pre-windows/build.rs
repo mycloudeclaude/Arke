@@ -3,6 +3,22 @@
 fn main() {
     #[cfg(not(all(target_os = "windows", not(debug_assertions))))]
     println!("cargo:rerun-if-changed=build.rs");
+    // Cross-compiling for Windows from another system (no fxc.exe to run here): the shaders'
+    // bytecode compiled beforehand by fxc, named by `GPUI_SHADERS_BYTES`.
+    #[cfg(not(target_os = "windows"))]
+    {
+        println!("cargo:rerun-if-env-changed=GPUI_SHADERS_BYTES");
+        let for_windows = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows");
+        let release = std::env::var_os("CARGO_CFG_DEBUG_ASSERTIONS").is_none();
+        if for_windows && release {
+            let from = std::env::var("GPUI_SHADERS_BYTES")
+                .expect("cross-compiling for Windows needs GPUI_SHADERS_BYTES (fxc output)");
+            println!("cargo:rerun-if-changed={from}");
+            let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap())
+                .join("shaders_bytes.rs");
+            std::fs::copy(&from, out).expect("copying the precompiled shaders");
+        }
+    }
     #[cfg(target_os = "windows")]
     {
         // Compile HLSL shaders

@@ -341,13 +341,15 @@ fn by_room(compact: f32, standard: f32, comfortable: f32) -> Pixels {
 /// split tab and before its shared preview. About what Edge leaves around its page; the same
 /// when maximized or snapped, as in Edge.
 pub fn paper_gap() -> Pixels {
-    by_room(2., 4., 8.)
+    // Windows 11 File Explorer: the list runs to the window's edges, no frame around it.
+    px(0.)
 }
 
 /// The paper's corner radius. It shrinks with [`paper_gap`] so the paper's corner keeps close to
 /// the window's own (8 px) corner; a large radius in a thin gap looks loose.
 pub fn r_paper() -> Pixels {
-    by_room(6., 8., 12.)
+    // Square, as File Explorer's list (the window's own corner rounds it).
+    px(0.)
 }
 
 // --- The file list's insets (#448) ---
@@ -364,13 +366,15 @@ pub fn list_inset() -> Pixels {
 /// (2 px there). The whole row is still the pointer target. A compact row (21 px) keeps 1 px: 2 px
 /// would leave a 17 px highlight, shorter than the name's line.
 pub fn row_wash_inset() -> Pixels {
-    by_room(1., 2., 2.)
+    // Rows touch, so a run of selected rows is one block of blue, as in File Explorer.
+    px(0.)
 }
 
 /// Corner radius of a list row's highlight. A compact row's highlight (19 px) takes a smaller one
 /// so its sides keep some straight edge, as a standard row's do.
 pub fn r_row() -> Pixels {
-    by_room(6., 8., 8.)
+    // File Explorer's row highlight is a plain rectangle.
+    px(0.)
 }
 
 // --- The photo wall (#289) ---
@@ -702,65 +706,62 @@ const fn hex(v: u32) -> Rgba {
     }
 }
 
-/// Light. Contrast on surface/ground: muted 8.4/7.8, subtle 5.0/4.8, signal 5.0/4.7.
+/// Light, as Windows 11 File Explorer draws it: a white file list and navigation pane on the
+/// window's light gray, text in Windows' near-black and Windows 11's default blue as the accent.
 pub(crate) const LIGHT: Palette = Palette {
     ground: hex(0xf3f3f3),
-    surface: hex(0xfbfbfb),
-    overlay: hex(0xffffff),
-    ink: hex(0x1b1b1b),
-    // A clean orange (Tailwind orange-700) rather than the old brick #b9491f, which read brown
-    // next to the gray frame.
-    signal: hex(0xc2410c),
-    danger: hex(0xc4314b),
+    surface: hex(0xffffff),
+    overlay: hex(0xf9f9f9),
+    ink: hex(0x1a1a1a),
+    // Windows 11's default accent (AccentFillColorDefault in the light theme).
+    signal: hex(0x005fb8),
+    danger: hex(0xc42b1c),
     danger_surface: hex(0xfde7e9),
-    synced: hex(0x107c10),
-    diff_unique: hex(0x0a5aa4),
-    diff_changed: hex(0x875000),
+    synced: hex(0x0f7b0f),
+    diff_unique: hex(0x005fb8),
+    diff_changed: hex(0x9d5d00),
     on_signal: hex(0xffffff),
     veil: hex(0x141414),
     frame_tint: 0.,
     a_muted: 0.78,
-    a_subtle: 0.63,
+    a_subtle: 0.62,
     a_disabled: 0.36,
-    a_line: 0.10,
+    a_line: 0.08,
     a_line_strong: 0.22,
-    a_wash: 0.045,
-    a_wash_strong: 0.08,
+    a_wash: 0.04,
+    a_wash_strong: 0.07,
     a_signal_wash: 0.12,
     a_fill_disabled: 0.12,
     kind_l: 0.60,
     kind_c: 0.15,
 };
 
-/// Dark: a near-black ground with small steps up for paper and floating layers, and text well
-/// below white (like Linear), so the window stays calm and only what matters is bright. The text
-/// roles still meet their targets. Contrast on surface/ground: muted 7.2/7.6, subtle 4.6/4.8,
-/// signal 7.8/8.4.
+/// Dark, as Windows 11 File Explorer draws it: the list and navigation pane on #191919, the
+/// window around them #202020, white text and Windows 11's default light blue as the accent.
 pub(crate) const DARK: Palette = Palette {
-    ground: hex(0x101012),
-    surface: hex(0x18191b),
-    // Floating layers sit clearly above the paper.
-    overlay: hex(0x222326),
-    ink: hex(0xcdd0d5),
-    // Tailwind orange-400: saturated orange, not salmon.
-    signal: hex(0xfb923c),
-    danger: hex(0xf07a8c),
-    danger_surface: hex(0x331e20),
+    ground: hex(0x202020),
+    surface: hex(0x191919),
+    // Menus and dialogs (Windows 11's flyouts).
+    overlay: hex(0x2c2c2c),
+    ink: hex(0xffffff),
+    // Windows 11's default accent in the dark theme (AccentFillColorDefault).
+    signal: hex(0x60cdff),
+    danger: hex(0xff99a4),
+    danger_surface: hex(0x442726),
     synced: hex(0x6ccb5f),
     diff_unique: hex(0x60cdff),
-    diff_changed: hex(0xf2c661),
-    on_signal: hex(0x1a0f0a),
+    diff_changed: hex(0xfce100),
+    on_signal: hex(0x000000),
     veil: hex(0x000000),
     frame_tint: 0.,
-    a_muted: 0.77,
-    a_subtle: 0.58,
-    a_disabled: 0.34,
+    a_muted: 0.79,
+    a_subtle: 0.60,
+    a_disabled: 0.36,
     a_line: 0.08,
-    a_line_strong: 0.16,
-    a_wash: 0.045,
-    a_wash_strong: 0.08,
-    // The signal is bright, so its wash stays low (text on it stays above 9.5:1).
-    a_signal_wash: 0.10,
+    a_line_strong: 0.18,
+    a_wash: 0.06,
+    a_wash_strong: 0.09,
+    a_signal_wash: 0.14,
     a_fill_disabled: 0.10,
     kind_l: 0.74,
     kind_c: 0.12,
@@ -793,7 +794,8 @@ struct DarkShade {
     mica_paper: u32,
     /// How much of the frame color lies over Mica (untinted).
     frame_over_mica: f32,
-    /// Neutral selection strength.
+    /// Neutral selection strength (Arke's own look; this fork uses File Explorer's).
+    #[allow(dead_code, reason = "kept for the upstream look")]
     selection: f32,
 }
 
@@ -901,7 +903,7 @@ pub fn set_accent(color: Option<u32>) -> bool {
 }
 
 /// Default accent (Arke orange) as it appears in the light theme, for the settings swatches and hex input.
-pub const ARKE_ACCENT: u32 = 0x00c2_410c;
+pub const ARKE_ACCENT: u32 = 0x0000_5fb8;
 
 /// Signal color actually used for `color` in the current theme. Swatches use it so they match the result.
 pub fn accent_preview(color: u32) -> Rgba {
@@ -1051,6 +1053,7 @@ pub fn acrylic() -> bool {
 /// more of what is behind; the paper under the list keeps more of its color, since most of the
 /// text is there. Each is the lowest that keeps muted text at 4.5:1 over a mid-gray backdrop.
 const ACRYLIC_FRAME_COVER: f32 = 0.2;
+#[allow(dead_code, reason = "the paper is opaque in this fork; kept for the material tests")]
 const ACRYLIC_PAPER_COVER: f32 = 0.42;
 
 /// The opacity of a layer over Acrylic, for one whose opacity over Mica is `mica`, covering
@@ -1091,6 +1094,7 @@ const PAPER_TINT_CHROMA: f32 = 0.016;
 /// Base color of the translucent paper under Mica in the light theme (dark: [`DarkShade`]).
 const MICA_PAPER_LIGHT: u32 = 0x00ff_ffff;
 /// Opacity of the paper over Mica: light, dark.
+#[allow(dead_code, reason = "the paper is opaque in this fork; kept for the material tests")]
 const PAPER_OVER_MICA: [f32; 2] = [0.7, 0.45];
 /// Opacity of the frame over Mica in the light theme (dark: [`DarkShade`]).
 const FRAME_OVER_MICA_LIGHT: f32 = 0.35;
@@ -1358,53 +1362,55 @@ pub fn frame_solid() -> Rgba {
 /// paper, as if the list showed through, or the neutral selection when the frame is the paper
 /// already and the paper wouldn't show on it.
 pub fn here_fill() -> Rgba {
-    if frame_is_paper() {
-        selection()
-    } else {
-        paper()
-    }
+    // The navigation pane is white, as the paper: Windows 11's gray selection shows on it.
+    selection()
 }
 
-/// Paper (list, preview): a translucent layer over the material under Mica (like WinUI's Layer), solid surface otherwise.
+/// Paper (list, preview, navigation pane): opaque, as File Explorer's list in Windows 11 is,
+/// whatever the window's material; only the title and address rows show Mica.
 pub fn paper() -> Rgba {
-    if !mica() {
-        return surface();
-    }
-    let base = paper_tint(2).unwrap_or_else(|| {
-        hex(if is_dark() {
-            dark_shade().mica_paper
-        } else {
-            MICA_PAPER_LIGHT
-        })
-    });
-    alpha(
-        base,
-        over_material(PAPER_OVER_MICA[usize::from(is_dark())], ACRYLIC_PAPER_COVER),
-    )
+    surface()
 }
 
-/// Selected items in navigation-style lists (sidebar, recycle bin rows, settings pages): a
-/// neutral wash strong enough to read at a glance on its own.
+/// Selected items in navigation-style lists (sidebar, recycle bin rows, settings pages): Windows
+/// 11's navigation pane selection, a neutral gray.
 pub fn selection() -> Rgba {
-    alpha(
-        p().ink,
-        if is_dark() {
-            dark_shade().selection
-        } else {
-            0.10
-        },
-    )
+    if is_dark() {
+        alpha(hex(0xffffff), 0.12)
+    } else {
+        hex(0xe5e5e5)
+    }
 }
 
-/// Selected rows in the file list and keyboard-driven pickers: the accent wash while the list
-/// has keyboard focus (like Files and File Explorer), a neutral one once focus moves elsewhere,
-/// so the active pane stands out in split view.
+/// Selected rows in the file list and keyboard-driven pickers, as File Explorer draws them: its
+/// light blue while the list has keyboard focus, gray once focus moves elsewhere, so the active
+/// pane stands out in split view. A custom accent washes them in its own color instead.
 pub fn list_selection(focused: bool) -> Rgba {
-    if focused {
-        signal_wash()
-    } else {
-        wash_strong()
+    if accent(0).is_some() {
+        return if focused { signal_wash() } else { wash_strong() };
     }
+    match (is_dark(), focused) {
+        (false, true) => hex(0xcce8ff),
+        (false, false) => hex(0xd9d9d9),
+        (true, true) => hex(0x5a5a5a),
+        (true, false) => hex(0x3a3a3a),
+    }
+}
+
+/// A file list row or tile under the pointer, as File Explorer draws it: a pale blue in the light
+/// theme, a gray in the dark one; a custom accent keeps the neutral wash.
+pub fn list_hover() -> Rgba {
+    if accent(0).is_some() {
+        return wash();
+    }
+    if is_dark() { hex(0x2e2e2e) } else { hex(0xe5f3ff) }
+}
+
+/// The edge of a selected row: none, as in File Explorer, where a run of selected rows is one
+/// block of color (the keyboard cursor still has its ring).
+pub fn list_selection_edge(focused: bool) -> Rgba {
+    let _ = focused;
+    clear()
 }
 
 /// Settings cards: on the paper, slightly lighter (like Windows 11 Settings cards). Border uses `line()`.

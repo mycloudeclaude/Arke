@@ -1058,14 +1058,16 @@ impl Workspace {
 /// wash when the frame is the paper already, #576). Background and border are drawn on this
 /// layer, text above it. The tab or folder changes at once; the highlight travels to it
 /// (`motion::Glide`, see [`here_look`]) and this layer is drawn once it is there.
-fn here_layer() -> AnyElement {
+/// `on_frame`: on the window's title row (a tab on top), where the paper's white marks it, as
+/// File Explorer's active tab; in the white navigation pane the gray selection does.
+fn here_layer(on_frame: bool) -> AnyElement {
     div()
         .absolute()
         .top_0()
         .left_0()
         .size_full()
         .rounded(theme::r_8())
-        .bg(theme::here_fill())
+        .bg(here_color(on_frame))
         // The outline goes inside: a shadow outside is cut off where a tile or a row touches the
         // edge of the scrolling sidebar (#220).
         .border_1()
@@ -1073,10 +1075,19 @@ fn here_layer() -> AnyElement {
         .into_any_element()
 }
 
+/// The fill of [`here_layer`].
+fn here_color(on_frame: bool) -> gpui::Rgba {
+    if on_frame {
+        theme::paper()
+    } else {
+        theme::here_fill()
+    }
+}
+
 /// How [`here_layer`] looks, for its highlight travelling between tiles and tabs.
-fn here_look() -> crate::motion::Look {
+fn here_look(on_frame: bool) -> crate::motion::Look {
     crate::motion::Look {
-        fill: theme::here_fill(),
+        fill: here_color(on_frame),
         line: Some(theme::line()),
         radius: theme::r_8(),
     }

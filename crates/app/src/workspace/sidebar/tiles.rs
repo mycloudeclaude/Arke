@@ -267,8 +267,8 @@ impl Sidebar {
                 // Drawn by the tile once its highlight has travelled here (#605).
                 let glide = &self.places_glide;
                 d.relative()
-                    .when(!glide.moving(), |d| d.child(here_layer()))
-                    .child(glide.mark(here_look()))
+                    .when(!glide.moving(), |d| d.child(here_layer(false)))
+                    .child(glide.mark(here_look(false)))
                     .text_color(theme::text())
             })
             // No background by default (six gray tiles look heavy), only on hover. The current location gets the paper surface.

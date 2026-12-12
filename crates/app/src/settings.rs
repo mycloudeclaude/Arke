@@ -1192,8 +1192,9 @@ impl Default for Settings {
             quick_access_seen: None,
             recycle_pinned: true,
             recent: Vec::new(),
-            tab_layout: TabLayout::default(),
-            tab_strip_place: TabStripPlace::default(),
+            // Windows 11's File Explorer: tabs in the title bar.
+            tab_layout: TabLayout::Horizontal,
+            tab_strip_place: TabStripPlace::TitleBar,
             one_tab_per_folder: true,
             new_tab: NewTabAction::default(),
             last_tab: LastTabAction::default(),
@@ -1230,8 +1231,9 @@ impl Default for Settings {
             pane_bar_order: Vec::new(),
             pane_bar_hidden: Vec::new(),
             nav_hidden: Vec::new(),
-            nav_sidebar_top: Vec::new(),
-            nav_pane_bar: Vec::new(),
+            // Back, Forward and Refresh before the path, as File Explorer has them.
+            nav_sidebar_top: vec!["edit_layout".to_owned()],
+            nav_pane_bar: vec!["back".to_owned(), "forward".to_owned(), "refresh".to_owned()],
             layout_tip_seen: false,
             font: String::new(),
             background_image: None,
@@ -1936,12 +1938,12 @@ fn parse_settings(bytes: &[u8], path: &Path) -> Option<Settings> {
 /// Schema version of the settings file, written in it as `version`. A file without one is version
 /// 0: written by 0.11.0 or earlier, or by any version that doesn't know the key and so drops it.
 /// Raising it means adding the step to [`MIGRATIONS`].
-const SETTINGS_VERSION: u32 = 2;
+const SETTINGS_VERSION: u32 = 3;
 
 /// The migrations, in order: `MIGRATIONS[n]` brings a version-n file to version n + 1. Each gets
 /// the file's bytes (without a BOM) for keys that are no longer fields.
 const MIGRATIONS: [fn(&mut Settings, &[u8]); SETTINGS_VERSION as usize] =
-    [Settings::migrate_to_1, Settings::migrate_to_2];
+    [Settings::migrate_to_1, Settings::migrate_to_2, Settings::migrate_to_3];
 
 /// Reads a settings file's contents (without a BOM): the fields, leniently, then the migrations
 /// from the file's version up to this one. Shared by the settings file and imported backups.
@@ -2048,6 +2050,26 @@ impl Settings {
                 *path = root;
             }
         }
+    }
+
+    /// The Windows 11 look (this fork): settings saved before it move once to File Explorer's
+    /// arrangement, as new settings start: the tabs on top in the title bar, Back, Forward and
+    /// Refresh before the path, the default accent (Windows 11's blue, whose list colors are
+    /// File Explorer's) and no background tint.
+    fn migrate_to_3(&mut self, _bytes: &[u8]) {
+        self.apply_windows11_layout();
+        if self.accent == Accent::Windows {
+            self.accent = Accent::Arke;
+        }
+        self.tint = Tint::None;
+    }
+
+    /// File Explorer's arrangement of the tabs and the navigation buttons.
+    pub(crate) fn apply_windows11_layout(&mut self) {
+        self.tab_layout = TabLayout::Horizontal;
+        self.tab_strip_place = TabStripPlace::TitleBar;
+        self.nav_sidebar_top = vec!["edit_layout".to_owned()];
+        self.nav_pane_bar = vec!["back".to_owned(), "forward".to_owned(), "refresh".to_owned()];
     }
 
     /// Settings from before 0.7 kept one window's tabs (`session`) and the last placement: they

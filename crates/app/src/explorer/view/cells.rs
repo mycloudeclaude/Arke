@@ -68,14 +68,16 @@ pub(in crate::explorer) fn row_wash(
         .bottom(inset)
         .rounded(theme::r_row())
         .border_1()
-        .border_color(if is_cursor && focused {
+        .border_color(if is_selected && !is_cursor {
+            theme::list_selection_edge(focused)
+        } else if is_cursor && focused {
             theme::signal_line()
         } else {
             theme::clear()
         })
         .when(is_selected, |d| d.bg(theme::list_selection(focused)))
         .when(!is_selected, |d| {
-            d.group_hover(group.clone(), |s| s.bg(theme::wash()))
+            d.group_hover(group.clone(), |s| s.bg(theme::list_hover()))
         })
         .when_some(drop_ok, |d, drop_ok| {
             told_highlight(d, group.clone(), drop_ok)

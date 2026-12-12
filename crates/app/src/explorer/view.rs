@@ -315,7 +315,9 @@ impl Render for Explorer {
                     .mb(theme::paper_gap())
                     .rounded(theme::r_paper())
                     .bg(theme::paper())
-                    .shadow(theme::elev_2())
+                    // Flat, as File Explorer's list: a hairline parts it from the navigation pane.
+                    .border_l_1()
+                    .border_color(theme::line())
                     .children(backdrop_layer())
                     // Split view: the active side's paper is faintly tinted too, under its rows,
                     // beside its accent edge (D779).
@@ -591,7 +593,8 @@ impl Explorer {
                 .flex()
                 .rounded(theme::r_paper())
                 .bg(theme::paper())
-                .shadow(theme::elev_2())
+                .border_l_1()
+                .border_color(theme::line())
                 .children(contents)
                 .child(self.preview_resize_handle(true, cx))
                 // Drops land in the folder of the side it shows.
