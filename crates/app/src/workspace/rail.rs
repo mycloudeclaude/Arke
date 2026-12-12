@@ -377,6 +377,10 @@ impl Sidebar {
     /// column; no name, since the taskbar and Alt+Tab already show it.
     pub(super) fn render_brand_row(&self, cx: &App) -> Option<gpui::Div> {
         use crate::explorer::{GoForward, Refresh, ghost_button, ghost_button_signal};
+        // Windows 11's layout: the title row goes across the window and has these buttons.
+        if crate::explorer::tabs_in_title_bar(cx) {
+            return None;
+        }
         let view = self.props.view.clone()?;
         let (can_back, can_forward, can_refresh) = view.read(cx).nav_state();
         // With animations off, a refresh that just landed tints the button instead (#612).

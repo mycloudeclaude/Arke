@@ -59,7 +59,18 @@ impl Explorer {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let bar = if self.display.bar.nav_in_pane(marks::on()) {
+        let bar = if super::tabs_in_title_bar(cx) {
+            // Windows 11's layout: the address row and the command row, across the window.
+            let nav = if self.display.bar.nav_in_pane(marks::on()) {
+                let held = self.toolbar.focus.is_focused(window);
+                self.toolbar
+                    .begin_lead(held, held && window.last_input_was_keyboard());
+                self.render_pane_nav(cx)
+            } else {
+                None
+            };
+            self.render_win11_rows(nav, window, cx)
+        } else if self.display.bar.nav_in_pane(marks::on()) {
             let held = self.toolbar.focus.is_focused(window);
             self.toolbar
                 .begin_lead(held, held && window.last_input_was_keyboard());
@@ -97,6 +108,30 @@ impl Explorer {
         } else {
             bar
         }
+    }
+
+    /// The active pane's bar drawn by the window across its whole width, above the navigation
+    /// pane and the panes, as File Explorer's address and command rows are (tabs in the title
+    /// bar). It takes the pane's commands with it, as the pane's own root has them.
+    pub(crate) fn render_hoisted_bar(
+        &mut self,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let bar = self.render_pane_bar(window, cx);
+        div()
+            .id("hoisted-bar")
+            .debug_selector(|| "hoisted-bar".to_owned())
+            .key_context("Explorer")
+            .map(|d| Self::root_actions(d, cx))
+            .flex_none()
+            .w_full()
+            .bg(theme::paper())
+            .border_b_1()
+            .border_color(theme::line())
+            .text_color(theme::text())
+            .child(bar)
+            .into_any_element()
     }
 
     /// The navigation group's buttons put at the start of the pane bar, before Up (#707), in

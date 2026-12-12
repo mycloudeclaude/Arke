@@ -322,7 +322,11 @@ impl Render for Explorer {
                     // Split view: the active side's paper is faintly tinted too, under its rows,
                     // beside its accent edge (D779).
                     .children((self.pane.split && self.pane.active).then(active_tint))
-                    .child(self.render_pane_bar(window, cx))
+                    // Tabs in the title bar (Windows 11's layout): the window draws the active
+                    // pane's bar across its width instead (`render_hoisted_bar`).
+                    .when(!super::tabs_in_title_bar(cx), |d| {
+                        d.child(self.render_pane_bar(window, cx))
+                    })
                     .child(
                         div()
                             .flex()

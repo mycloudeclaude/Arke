@@ -660,7 +660,15 @@ impl Workspace {
                         .bg(theme::paper())
                         .shadow(theme::elev_2())
                         .overflow_hidden()
-                        .child(path_row)
+                        // Windows 11's layout: the window draws the row across its width.
+                        .map(|d| {
+                            if in_title {
+                                *self.hoisted_row.borrow_mut() = Some(path_row);
+                                d
+                            } else {
+                                d.child(path_row)
+                            }
+                        })
                         .child(div().flex().flex_1().min_h_0().child(page.view.clone()))
                         .children(toasts),
                 )

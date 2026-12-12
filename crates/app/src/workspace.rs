@@ -428,6 +428,9 @@ pub(crate) struct Workspace {
     title_layout: crate::explorer::TitleLayout,
     /// Mouse buttons pressed in this window, to end presses whose release went elsewhere.
     held_buttons: crate::press_guard::HeldButtons,
+    /// A page's first row (Home's address row) that the window draws across its width in
+    /// Windows 11's layout, handed over by the page while it is drawn.
+    hoisted_row: std::cell::RefCell<Option<gpui::AnyElement>>,
     /// A finger pressed and held on a touch screen, working as the mouse (#378).
     touch_hold: crate::touch_hold::TouchHold,
     /// The dragged tab beside the pointer once it is outside the window.
@@ -663,6 +666,7 @@ impl Workspace {
             dividers: Dividers::default(),
             title_layout: crate::explorer::TitleLayout::default(),
             held_buttons: crate::press_guard::HeldButtons::default(),
+            hoisted_row: std::cell::RefCell::new(None),
             touch_hold: crate::touch_hold::TouchHold::default(),
             tab_ghost: None,
             tab_drag: tabdrag::TabDrag::default(),

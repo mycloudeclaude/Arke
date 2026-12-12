@@ -381,11 +381,16 @@ impl Workspace {
                     .left_0()
                     .right_0()
                     .bottom_0()
-                    .top(theme::h_bar())
+                    .top(if Self::tabs_in_title(cx) {
+                        px(0.)
+                    } else {
+                        theme::h_bar()
+                    })
                     .bg(theme::paper()),
             )
             .child(self.sidebar.clone());
         // Settings and Recycle Bin pages replace the panes; the sidebar stays.
+        let mut showing_panes = false;
         let content = match self.render_settings_page(window, cx) {
             Some(page) => page,
             None => match self.render_recycle_page(window, cx) {
@@ -399,23 +404,24 @@ impl Workspace {
                             page
                         } else {
                             self.hand_start_clock(start_clock, cx);
+                            showing_panes = true;
                             self.render_panes(window, cx)
                         }
                     }
                 },
             },
         };
-        // Tabs in the title bar: the window's title row (tabs, window buttons) is over whatever
-        // the tab shows, which then has no title row of its own (`title_bar.rs`).
-        let content = if Self::tabs_in_title(cx) {
+        // Tabs in the title bar: Windows 11's layout. The title row (the tabs from the window's
+        // left edge, the buttons at its right) and the active pane's address and command rows go
+        // across the whole window, the navigation pane and the panes under them.
+        let win11 = Self::tabs_in_title(cx);
+        let content = if win11 {
             div()
                 .flex()
-                .flex_col()
                 .flex_1()
                 .min_w_0()
                 .h_full()
-                .child(self.render_title_tabs(window, cx))
-                .child(div().flex().flex_1().min_h_0().child(content))
+                .child(content)
                 .into_any_element()
         } else {
             content
@@ -448,14 +454,42 @@ impl Workspace {
         } else {
             left.into_any_element()
         };
-        div()
+        let body = div()
             .relative()
             .flex()
             .flex_1()
             .min_h_0()
             .child(left)
             .child(content)
-            .when(!gone, |d| d.children(self.render_sidebar_edge(cx)))
+            .when(!gone, |d| d.children(self.render_sidebar_edge(cx)));
+        if !win11 {
+            return body.into_any_element();
+        }
+        let page_row = self.hoisted_row.borrow_mut().take();
+        let bar = if showing_panes {
+            let view = self.active_view().clone();
+            Some(view.update(cx, |e, cx| e.render_hoisted_bar(window, cx)))
+        } else {
+            page_row.map(|row| {
+                div()
+                    .flex_none()
+                    .w_full()
+                    .bg(theme::paper())
+                    .border_b_1()
+                    .border_color(theme::line())
+                    .child(row)
+                    .into_any_element()
+            })
+        };
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .child(self.render_title_tabs(window, cx))
+            .children(bar)
+            .child(body)
             .into_any_element()
     }
 

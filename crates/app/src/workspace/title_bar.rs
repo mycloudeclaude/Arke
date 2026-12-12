@@ -206,10 +206,6 @@ impl Workspace {
             // Without the sidebar's column, what its top row had first: the mark and Settings.
             .when(theme::sidebar_gone(), |d| d.child(Self::window_lead(cx)))
             .child(drag_area("title-start", cx).flex_none().w(theme::s_8()).h_full())
-            .when(fold.workspaces, |d| {
-                d.child(Self::workspaces_button(cx.entity().downgrade()))
-                    .child(drag_area("title-ws-end", cx).flex_none().w(theme::s_4()).h_full())
-            })
             .child(self.render_tab_strip(true, window, cx))
             .when(list, |d| d.child(Self::all_tabs_list(fold, cx)))
             .when(fold.new_tab, |d| d.child(Self::title_new_tab(cx)))
@@ -229,6 +225,15 @@ impl Workspace {
                     .items_center()
                     .h_full()
                     .child(tabstrip::measure_width(&cells.tail))
+                    .gap(theme::s_2())
+                    // What the sidebar's top row had (Windows 11's layout puts the tabs at the
+                    // window's left edge): the layout editor, the sidebar's button and the
+                    // saved workspaces.
+                    .child(crate::explorer::edit_layout_button())
+                    .child(Self::sidebar_toggle(cx.entity().downgrade()))
+                    .when(fold.workspaces, |d| {
+                        d.child(Self::workspaces_button(cx.entity().downgrade()))
+                    })
                     // Back to the sidebar, as at the end of the strip's own row.
                     .child(super::sidebar::tab_layout_button(true))
                     .children(ops)

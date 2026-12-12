@@ -697,6 +697,109 @@ impl Explorer {
             .into_any_element()
     }
 
+    /// The pane bar as File Explorer's two rows (tabs in the title bar): the address row (`nav`,
+    /// Up, the path box and a search box of its own after it) and the command row (the folder's
+    /// or the selection's buttons, then the view buttons at its end).
+    pub(super) fn render_win11_rows(
+        &mut self,
+        nav: Option<AnyElement>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        self.path_bar.home = None;
+        let can_up = self.can_go_up();
+        let selecting = !self.search.mode && !self.selection.is_empty();
+        let fold = self.row_layout(selecting, window);
+        self.row_fold.row = Some(fold);
+        let slot = self.path_bar.slot.get();
+        let compact = fold.squeezed && slot > px(0.) && slot < path_compact_below();
+        self.note_path_mode(None);
+        let said = self.toolbar.said.clone();
+        let path = self.render_path_slot(compact, false, window, cx);
+        // The search box: about a fifth of the window, as File Explorer's.
+        let state = self.search_box_state(window, cx);
+        let search_w = (window.viewport_size().width * 0.2)
+            .clamp(theme::scaled_px(200.), theme::scaled_px(360.));
+        self.sync_search_placeholder(search_w, window, cx);
+        let search = self.render_search(state, search_w, window, cx);
+        let held = self.toolbar.focus.is_focused(window);
+        self.toolbar
+            .begin(held, held && window.last_input_was_keyboard());
+        let up = super::ghost_button(
+            "up",
+            Icon::ArrowUp,
+            can_up,
+            t!("nav.up"),
+            cx.listener(|this, _: &ClickEvent, w, cx| this.go_up(&GoUp, w, cx)),
+        )
+        .into_any_element();
+        let info = match fold.selection {
+            Some(layout) if selecting => self.render_selection_actions(layout, cx),
+            _ => self.render_folder_actions(self.compact_bar(), cx),
+        };
+        let view = self
+            .render_view_controls(&fold, window, cx)
+            .into_any_element();
+        if self.toolbar.end() {
+            window.request_animation_frame();
+        }
+        let this = cx.entity().downgrade();
+        let address = div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(theme::s_4())
+            .h(theme::h_ctx())
+            .pl(theme::s_8())
+            .pr(theme::s_12())
+            .children(nav)
+            .child(up)
+            .child(
+                div()
+                    .relative()
+                    .flex()
+                    .flex_1()
+                    .min_w(path_min())
+                    .h_full()
+                    .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
+                    .child(path),
+            )
+            .child(search);
+        let commands = div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(theme::s_4())
+            .h(theme::h_ctx())
+            .pl(theme::s_12())
+            .pr(theme::s_12())
+            .border_t_1()
+            .border_color(theme::line())
+            .child(info)
+            .child(div().flex_1().min_w_0())
+            .child(super::view::buttons::vertical_divider())
+            .child(view);
+        Self::bar_space(div(), cx)
+            .id("pane-row")
+            .debug_selector(|| "pane-row".to_owned())
+            .a11y(gpui::Role::Toolbar, t!("a11y.toolbar"))
+            .a11y_announce(|| said)
+            .when(held, |d| {
+                d.key_context("Toolbar")
+                    .track_focus(&self.toolbar.focus)
+                    .on_key_down(cx.listener(Self::toolbar_key))
+                    .on_click(move |event, window, cx| {
+                        Self::toolbar_press(&this, event, window, cx);
+                    })
+            })
+            .flex()
+            .flex_col()
+            .flex_none()
+            .child(address)
+            .child(commands)
+            .into_any_element()
+    }
+
     /// The Home page's first row (#479), drawn by the workspace over this pane: the pane row's Up
     /// (off, as Home has no parent) and its path bar, reading "Home", at the same place and
     /// height. Typing a path there and pressing Enter opens it in this tab, as a folder picked
